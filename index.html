@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MBA Portfolio Diversification Challenge</title>
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI',sans-serif;
+    background:linear-gradient(135deg,#1f4037,#99f2c8);
+    color:#fff;
+    text-align:center;
+    overflow-x:hidden;
+}
+h1{margin-top:20px;}
+#topbar{
+    display:flex;
+    justify-content:space-between;
+    padding:10px 30px;
+    font-weight:bold;
+}
+button{
+    padding:10px 18px;
+    margin:8px;
+    border:none;
+    border-radius:12px;
+    cursor:pointer;
+    font-weight:bold;
+    background:#ffffff22;
+    color:white;
+}
+button:hover{transform:scale(1.05);}
+.asset{
+    display:inline-block;
+    width:200px;
+    padding:20px;
+    margin:15px;
+    border-radius:20px;
+    background:rgba(0,0,0,0.3);
+    transition:transform 0.4s;
+}
+.asset:hover{transform:rotateY(10deg) scale(1.1);}
+.progress-bar{
+    width:60%;
+    height:25px;
+    background:#444;
+    border-radius:15px;
+    margin:10px auto;
+}
+.progress{
+    height:100%;
+    width:0%;
+    background:limegreen;
+    border-radius:15px;
+}
+.leaderboard{
+    display:flex;
+    justify-content:space-around;
+    margin-top:20px;
+}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+<div id="timer">Time: 120</div>
+<div id="mode">Mode: Not Selected</div>
+<div id="scoreboard">Score: 0</div>
+</div>
+
+<h1>🎯 Portfolio Diversification Challenge</h1>
+<h3>Select Investment Horizon</h3>
+<button onclick="setMode('Short Term')">Short Term</button>
+<button onclick="setMode('Long Term')">Long Term</button>
+
+<h3>Select Asset Classes</h3>
+
+<div class="asset" onclick="selectAsset('Equity',15,30)">📈 Equity<br>High Risk / High Return</div>
+<div class="asset" onclick="selectAsset('Debt',6,8)">💵 Debt<br>Low Risk / Stable</div>
+<div class="asset" onclick="selectAsset('Gold',8,15)">🥇 Gold<br>Hedge / Diversifier</div>
+<div class="asset" onclick="selectAsset('RealEstate',10,20)">🏠 Real Estate<br>Moderate Risk</div>
+
+<h3>🎯 Portfolio Goal Progress</h3>
+<div class="progress-bar">
+<div id="goalProgress" class="progress"></div>
+</div>
+
+<button onclick="startQuiz()">Start Final Quiz</button>
+<div id="quizSection"></div>
+
+<script>
+let timeLeft=120;
+let score=0;
+let goal=0;
+let mode="";
+let portfolio={Equity:0,Debt:0,Gold:0,RealEstate:0};
+
+let timer=setInterval(function(){
+    timeLeft--;
+    document.getElementById("timer").innerHTML="Time: "+timeLeft;
+    if(timeLeft<=0){
+        clearInterval(timer);
+        alert("Time Up! Final Score: "+score);
+    }
+},1000);
+
+function setMode(m){
+    mode=m;
+    document.getElementById("mode").innerHTML="Mode: "+mode;
+}
+
+function diversificationBonus(){
+    let uniqueAssets=Object.values(portfolio).filter(v=>v>0).length;
+    if(uniqueAssets>=3){return 10;}
+    return 0;
+}
+
+function selectAsset(name,returnRate,risk){
+    if(mode===""){
+        alert("Select Short or Long Term first!");
+        return;
+    }
+
+    portfolio[name]++;
+
+    let gain=Math.floor(Math.random()*returnRate);
+    let volatility=Math.floor(Math.random()*risk);
+
+    if(mode==="Short Term" && name==="Debt"){gain+=5;}
+    if(mode==="Long Term" && name==="Equity"){gain+=8;}
+
+    let net=gain-(volatility/5);
+    if(net<0) net=0;
+
+    goal+=net;
+    score+=net+diversificationBonus();
+
+    if(portfolio[name]>3){
+        score-=5; // penalty for overconcentration
+    }
+
+    document.getElementById("scoreboard").innerHTML="Score: "+Math.floor(score);
+    document.getElementById("goalProgress").style.width=Math.min(goal,100)+"%";
+
+    alert(name+" | Return:"+gain+" | Risk Impact:"+volatility);
+}
+
+const quizData=[
+{q:"1. Diversification reduces:",a:["Systematic Risk","Unsystematic Risk","Inflation","Returns"],c:1},
+{q:"2. Risk-return tradeoff means:",a:["Higher risk higher return","No risk","Guaranteed return","None"],c:0},
+{q:"3. Short-term goals prefer:",a:["Equity","Debt","Crypto","VC"],c:1},
+{q:"4. Long-term growth asset:",a:["Equity","Cash","Savings","FD"],c:0},
+{q:"5. Gold acts as:",a:["Income asset","Hedge","Speculation","Loan"],c:1},
+{q:"6. Overconcentration increases:",a:["Diversification","Risk","Stability","Liquidity"],c:1},
+{q:"7. Proper allocation depends on:",a:["Goals","Weather","Peers","Luck"],c:0},
+{q:"8. Volatility impacts:",a:["Portfolio stability","Nothing","Guaranteed gain","Fixed income"],c:0},
+{q:"9. Real estate is generally:",a:["Highly liquid","Illiquid","Risk-free","Short-term"],c:1},
+{q:"10. Diversified portfolios offer:",a:["Better stability","No return","Zero risk","Guaranteed profit"],c:0}
+];
+
+function startQuiz(){
+    let html="<h2>🧠 Final Quiz</h2>";
+    quizData.forEach((item,index)=>{
+        html+="<p>"+item.q+"</p>";
+        item.a.forEach((opt,i)=>{
+            html+=`<button onclick="checkAnswer(${index},${i})">${opt}</button><br>`;
+        });
+    });
+    document.getElementById("quizSection").innerHTML=html;
+}
+
+function checkAnswer(qIndex,ans){
+    if(ans===quizData[qIndex].c){
+        score+=10;
+        alert("Correct! +10 points");
+    }else{
+        alert("Wrong!");
+    }
+    document.getElementById("scoreboard").innerHTML="Score: "+Math.floor(score);
+}
+</script>
+
+</body>
+</html>
